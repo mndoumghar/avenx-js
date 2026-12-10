@@ -18,6 +18,10 @@ console.log('🧪 Testing Static Accessibility Lint Rules...');
 // 1. Helper Function Unit Tests
 // ----------------------------------------------------
 {
+  assert.ok(ACCESSIBILITY_RULES.BUTTON_NAME);
+  assert.ok(ACCESSIBILITY_RULES.POSITIVE_TABINDEX);
+  assert.ok(ACCESSIBILITY_RULES.AUTOFOCUS);
+  assert.ok(ACCESSIBILITY_RULES.ARIA_UNKNOWN_ROLE);
   assert.ok(ACCESSIBILITY_RULES.IMAGE_ALT);
   assert.ok(ACCESSIBILITY_RULES.INTERACTIVE_ROLE);
   assert.ok(ACCESSIBILITY_RULES.ANCHOR_HREF);
@@ -273,6 +277,55 @@ console.log('🧪 Testing Static Accessibility Lint Rules...');
   assert.strictEqual(findAccessibilityIssues('<CustomWidget tabindex="5" />').length, 0);
 
   console.log('  ✅ Rule 6 (AVX_W70 - positive tabindex) passed');
+}
+
+// ----------------------------------------------------
+// AVX_W83: autofocus attribute
+// ----------------------------------------------------
+{
+  const issues = findAccessibilityIssues(
+    '<input type="text" aria-label="Search" autofocus>',
+    'AutofocusComp'
+  );
+
+  assert.strictEqual(issues.length, 1);
+  assert.strictEqual(issues[0].code, 'AVX_W83');
+  assert.match(issues[0].message, /autofocus/i);
+
+  assert.strictEqual(
+    findAccessibilityIssues('<input type="text" aria-label="Search">').length,
+    0
+  );
+
+  console.log('  ✅ AVX_W83 - autofocus tests passed');
+}
+
+// ----------------------------------------------------
+// AVX_W84: accesskey attribute
+// ----------------------------------------------------
+{
+  const staticIssues = findAccessibilityIssues(
+    '<button accesskey="s">Search</button>',
+    'AccesskeyComp'
+  );
+  assert.strictEqual(staticIssues.length, 1);
+  assert.strictEqual(staticIssues[0].code, 'AVX_W84');
+  assert.match(staticIssues[0].message, /accesskey/i);
+
+  const dynamicIssues = findAccessibilityIssues(
+    '<button accesskey="{{ key }}">Search</button>',
+    'AccesskeyComp'
+  );
+
+  assert.strictEqual(dynamicIssues.length, 1);
+  assert.strictEqual(dynamicIssues[0].code, 'AVX_W84');
+
+  assert.strictEqual(
+    findAccessibilityIssues('<button>Search</button>').length,
+    0
+  );
+
+  console.log('  ✅ AVX_W84 - accesskey tests passed');
 }
 
 // ----------------------------------------------------
@@ -538,12 +591,67 @@ console.log('🧪 Testing Static Accessibility Lint Rules...');
     assert.ok(err.message.includes('AVX_W65'));
   }
   assert.strictEqual(errorThrown, true, 'ComponentParser should throw BuildError when AVX_W65 is configured to error');
+  // W83 and W84 can be silenced independently
+  const combinedTemplate =
+    '<input type="text" aria-label="Search" autofocus>' +
+    '<button accesskey="s">Search</button>';
 
+  // Silence W83 only
+  loggedWarnings = [];
+  logger.warn = (...args) => loggedWarnings.push(args.join(' '));
+
+  try {
+    const parser = new ComponentParser(styleProc, [], {
+      warnings: { [AvenxErrorCodes.COMPILER_A11Y_AUTOFOCUS]: 'off' },
+    });
+
+    parser.validateTemplate(
+      combinedTemplate, {}, {}, {}, {},
+      'A11yConfig.component.js', 'A11yConfig'
+    );
+
+    assert.strictEqual(
+      loggedWarnings.some((warning) => warning.includes('AVX_W83')),
+      false
+    );
+    assert.strictEqual(
+      loggedWarnings.some((warning) => warning.includes('AVX_W84')),
+      true
+    );
+  } finally {
+    logger.warn = origWarn;
+  }
+
+  // Silence W84 only
+  loggedWarnings = [];
+  logger.warn = (...args) => loggedWarnings.push(args.join(' '));
+
+  try {
+    const parser = new ComponentParser(styleProc, [], {
+      warnings: { [AvenxErrorCodes.COMPILER_A11Y_ACCESSKEY]: 'off' },
+    });
+
+    parser.validateTemplate(
+      combinedTemplate, {}, {}, {}, {},
+      'A11yConfig.component.js', 'A11yConfig'
+    );
+
+    assert.strictEqual(
+      loggedWarnings.some((warning) => warning.includes('AVX_W83')),
+      true
+    );
+    assert.strictEqual(
+      loggedWarnings.some((warning) => warning.includes('AVX_W84')),
+      false
+    );
+  } finally {
+    logger.warn = origWarn;
+  }
   console.log('  ✅ ComponentParser integration with severity settings passed');
 }
 
 // ----------------------------------------------------
-// 13. All 10 warning codes are registered in A11Y_WARNING_CODES
+// 13. all 12 warning codes are registered in A11Y_WARNING_CODES
 // ----------------------------------------------------
 {
   assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W65'), true);
@@ -556,7 +664,10 @@ console.log('🧪 Testing Static Accessibility Lint Rules...');
   assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W73'), true);
   assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W74'), true);
   assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W75'), true);
-  assert.strictEqual(A11Y_WARNING_CODES.size, 10);
+  assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W83'), true);
+  assert.strictEqual(A11Y_WARNING_CODES.has('AVX_W84'), true);
+  assert.strictEqual(A11Y_WARNING_CODES.size, 12);
+
   console.log('  ✅ A11Y_WARNING_CODES registry verified');
 }
 

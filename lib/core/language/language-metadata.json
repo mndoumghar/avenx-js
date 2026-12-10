@@ -2890,6 +2890,36 @@
         "If intentional, silence with `\"warnings\": { \"AVX_W82\": \"off\" }` in avenx.config.json."
       ],
       "docsUrl": "https://avenx-js.com/troubleshooting/errors#avx-w82-compiler-component-unknown-event"
+    },
+    {
+      "code": "AVX_W83",
+      "name": "CompilerA11yAutofocus",
+      "severity": "warning",
+      "category": "accessibility",
+      "summary": "An element uses the autofocus attribute.",
+      "causes": [
+        "An element has an autofocus attribute, which moves focus before users have oriented on the page."
+      ],
+      "remedies": [
+        "Prefer moving focus in response to an explicit user action.",
+        "Silence with \"warnings\": { \"AVX_W83\": \"off\" } in avenx.config.json if intentional."
+      ],
+      "docsUrl": "https://avenx-js.com/troubleshooting/errors#avx-w83-compiler-a11y-autofocus"
+    },
+    {
+      "code": "AVX_W84",
+      "name": "CompilerA11yAccesskey",
+      "severity": "warning",
+      "category": "accessibility",
+      "summary": "An element uses the accesskey attribute.",
+      "causes": [
+        "An accesskey shortcut may conflict with browser or assistive technology shortcuts and vary across platforms."
+      ],
+      "remedies": [
+        "Prefer visible controls and standard keyboard navigation.",
+        "Silence with \"warnings\": { \"AVX_W84\": \"off\" } in avenx.config.json if intentional."
+      ],
+      "docsUrl": "https://avenx-js.com/troubleshooting/errors#avx-w84-compiler-a11y-accesskey"
     }
   ]
 }

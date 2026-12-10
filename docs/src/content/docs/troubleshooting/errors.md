@@ -454,7 +454,10 @@ const app = new AvenxApp({
 | `[AVX_W72]` | Unknown ARIA role "{0}" on element <{1}> (in component <{2}>). | **Identifier:** `COMPILER_A11Y_ARIA_UNKNOWN_ROLE`.<br />**Cause:** An element specifies an unknown or invalid WAI-ARIA role attribute, or uses an abstract role.<br />**Resolution:** Use a valid non-abstract WAI-ARIA role (such as `role="button"`, `role="dialog"`, `role="status"`). Silence with `"warnings": { "AVX_W72": "off" }` in `avenx.config.json`. |
 | `[AVX_W73]` | Unknown ARIA attribute "{0}" on element <{1}> (in component <{2}>). | **Identifier:** `COMPILER_A11Y_ARIA_UNKNOWN_ATTRIBUTE`.<br />**Cause:** An element specifies an unknown or misspelled `aria-*` attribute name.<br />**Resolution:** Check spelling against the WAI-ARIA 1.2 specification. Silence with `"warnings": { "AVX_W73": "off" }` in `avenx.config.json`. |
 | `[AVX_W74]` | Invalid value "{0}" for ARIA attribute "{1}" on element <{2}> (in component <{3}>). | **Identifier:** `COMPILER_A11Y_ARIA_INVALID_VALUE`.<br />**Cause:** An `aria-*` attribute receives a value that does not match its expected type (boolean, token, integer, number).<br />**Resolution:** Provide a valid value matching the ARIA specification type requirements (e.g. `aria-hidden="true"` or `"false"`). Silence with `"warnings": { "AVX_W74": "off" }` in `avenx.config.json`. |
-| `[AVX_W75]` | Focusable element <{0}> has aria-hidden="true" (in component <{1}>). | **Identifier:** `COMPILER_A11Y_ARIA_HIDDEN_FOCUSABLE`.<br />**Cause:** An interactive or focusable element (`<button>`, `<input>`, `<a>` with `href`, or element with non-negative `tabindex`) specifies `aria-hidden="true"`.<br />**Resolution:** Remove `aria-hidden="true"` from focusable elements or use `tabindex="-1"`. Silence with `"warnings": { "AVX_W75": "off" }` in `avenx.config.json`. |
+| `[AVX_W75]` | Focusable element <{0}> has aria-hidden="true" (in
+component <{1}>). | **Identifier:** `COMPILER_A11Y_ARIA_HIDDEN_FOCUSABLE`.<br />**Cause:** An interactive or focusable element (`<button>`, `<input>`, `<a>` with `href`, or element with non-negative `tabindex`) specifies `aria-hidden="true"`.<br />**Resolution:** Remove `aria-hidden="true"` from focusable elements or use `tabindex="-1"`. Silence with `"warnings": { "AVX_W75": "off" }` in `avenx.config.json`. |
+| `[AVX_W83]` | {0} sets autofocus (in component <{1}>). Autofocus moves focus before users have oriented on the page; prefer moving focus in response to an explicit user action. | **Identifier:** `COMPILER_A11Y_AUTOFOCUS`.<br />**Cause:** An element uses `autofocus`, moving focus before users have oriented on the page.<br />**Resolution:** Prefer moving focus in response to an explicit user action. Silence with `"warnings": { "AVX_W83": "off" }` in `avenx.config.json`. |
+| `[AVX_W84]` | {0} is used on {1} (in component <{2}>). Access keys can conflict with browser, operating system, and assistive technology shortcuts. Prefer visible controls and standard keyboard navigation. | **Identifier:** `COMPILER_A11Y_ACCESSKEY`.<br />**Cause:** An element uses the `accesskey` attribute, which can conflict with platform and assistive technology shortcuts.<br />**Resolution:** Prefer visible controls and standard keyboard navigation. Silence with `"warnings": { "AVX_W84": "off" }` in `avenx.config.json`. |
 | `[AVX_R36]` | Child components are still being mounted after {0} passes. | **Identifier:** `COMPONENT_NESTING_LIMIT`.<br />**Cause:** Mounting a child renders its template, which can introduce mount points of its own, so a page reconciles children in repeated passes until a pass mounts nothing new. Each pass reaches one level deeper. Reaching the limit means the tree nests components more than 50 deep, or a component renders its own tag. Anything below that depth is missing from the page rather than wrong.<br />**Resolution:** Look first for a component whose template renders itself, directly or through a cycle; that is almost always the cause. Otherwise flatten the tree. See [Nesting Components](/core-concepts/components#nesting-components). |
 | `[AVX_R35]` | Refused to set the inline event-handler attribute "{0}". | **Identifier:** `SECURITY_BLOCKED_EVENT_ATTRIBUTE`.<br />**Cause:** At run time a dynamic attribute name (`:[expr]`) resolved to an `on*` handler, whose value would run as JavaScript.<br />**Resolution:** Use `@event="handler"` rather than assembling an `on*` name. A bound `on*` written literally is refused earlier, at build time (`AVX_C28`). |
 | `[AVX_W35]` | Failed to parse <@deadlock> tag in component "{0}": {1} | **Cause:** Malformed attributes, an unclosed tag, or an invalid `maxDepth` on a `<@deadlock>` block. The compiler skips the boundary entirely, so it silently does not exist at runtime.<br />**Resolution:** Format `<@deadlock>` with valid attributes (`name`, `maxDepth`, `action`) and ensure nested `<@fallback as="...">` is properly closed. See the [<@deadlock> guide](/core-concepts/deadlock/). |
@@ -3505,6 +3508,54 @@ Focusable element <{0}> has aria-hidden="true" (in component <{1}>). Remove aria
 <!-- Or completely removed from tab sequence -->
 <button tabindex="-1" aria-hidden="true">Action</button>
 <div tabindex="-1" aria-hidden="true">Custom non-focusable</div>
+```
+
+### AVX_W83 ? COMPILER_A11Y_AUTOFOCUS
+
+**Warning Message**
+
+```text
+{0} sets autofocus (in component <{1}>). Autofocus moves focus before users have oriented on the page; prefer moving focus in response to an explicit user action. Silence with "warnings": { "AVX_W83": "off" } in avenx.config.json.
+```
+
+**Cause:** An element uses the `autofocus` attribute, causing focus to move without an explicit user action.
+
+**Resolution:** Prefer moving focus in response to an explicit user action. For example, when a user opens a search interface, move focus to its search field as part of that action. Silence with `"warnings": { "AVX_W83": "off" }` in `avenx.config.json` if intentional.
+
+**Incorrect**
+
+```html
+<input type="text" autofocus>
+```
+
+**Correct**
+
+```html
+<input type="text" aria-label="Search">
+```
+
+### AVX_W84 ? COMPILER_A11Y_ACCESSKEY
+
+**Warning Message**
+
+```text
+{0} is used on {1} (in component <{2}>). Access keys can conflict with browser, operating system, and assistive technology shortcuts. Prefer visible controls and standard keyboard navigation. Silence with "warnings": { "AVX_W84": "off" } in avenx.config.json.
+```
+
+**Cause:** An element uses the `accesskey` attribute. Its keyboard shortcut can conflict with browser, operating system, or assistive technology shortcuts.
+
+**Resolution:** Prefer visible controls and standard keyboard navigation instead of assigning single-character access keys. The warning also applies when the attribute value is interpolated. Silence with `"warnings": { "AVX_W84": "off" }` in `avenx.config.json` if intentional.
+
+**Incorrect**
+
+```html
+<button accesskey="s">Search</button>
+```
+
+**Correct**
+
+```html
+<button>Search</button>
 ```
 
 ## Runtime Codes (`AVX_R*`)

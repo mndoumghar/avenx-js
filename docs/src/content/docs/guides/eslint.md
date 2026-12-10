@@ -22,7 +22,7 @@ Validation relies on tooling utilities exported from `avenx-core/tooling`:
 
 - **`avenxTemplateParser`**: A custom parser (`lib/core/tooling/avenxTemplateParser.js`) that produces an ESLint-compatible AST for `.component.js` and `.page.js` files. It allows ESLint to inspect Avenx template markup and metadata tags (`<state>`, `<computed>`, `<action>`, `<resource>`) without syntax errors or breaking standard JavaScript parsing rules.
 - **`componentTagNamingRule`**: An ESLint rule (`lib/core/tooling/eslintComponentTagNaming.js`) that extracts template markup, scans for custom component tags, and validates them against registered project components to ensure exact PascalCase casing.
-- **`templateAccessibilityRule`**: An ESLint rule (`lib/core/tooling/eslintAccessibility.js`) that runs static accessibility checks over template AST nodes, surfacing accessibility findings (AVX_W65–AVX_W70) inline in editor environments.
+- **`templateAccessibilityRule`**: An ESLint rule (`lib/core/tooling/eslintAccessibility.js`) that runs static accessibility checks over template AST nodes, surfacing accessibility findings (including AVX_W65–AVX_W70, AVX_W83, and AVX_W84) inline in editor environments.
 
 ---
 
@@ -134,6 +134,8 @@ The `avenx/template-accessibility` rule verifies that templates adhere to fundam
 | `AVX_W68` | Form labels | Form controls (`<input>`, `<select>`, `<textarea>`) must have an associated `<label for="...">`, be wrapped in `<label>`, or define `aria-label` / `aria-labelledby`. |
 | `AVX_W69` | Button accessible names | `<button>` elements must have non-empty text content or an `aria-label` / `aria-labelledby` attribute. |
 | `AVX_W70` | Positive tabindex | Elements must not use positive `tabindex` values (`tabindex > 0`). Use `0` or `-1` instead. |
+| `AVX_W83` | Autofocus | Avoid automatically moving focus before users have oriented on the page. Prefer moving focus in response to an explicit user action. |
+| `AVX_W84` | Accesskey | Avoid accesskey shortcuts because they can conflict with browser, operating system, and assistive technology shortcuts. Prefer visible controls and standard keyboard navigation. |
 
 ### Diagnostic Examples
 

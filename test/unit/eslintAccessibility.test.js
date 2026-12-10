@@ -148,6 +148,33 @@ async function lint(source) {
   assert.strictEqual(result.messages[0].messageId, 'positiveTabindex');
   console.log('  ✅ Reports positive tabindex');
 }
+// ----------------------------------------------------
+// Test 8: Reports AVX_W83 for autofocus
+// ----------------------------------------------------
+{
+  const [result] = await lint(`
+<div autofocus>Content</div>
+`);
+
+  assert.strictEqual(result.warningCount, 1);
+  assert.strictEqual(result.messages[0].messageId, 'autofocusAttribute');
+  assert.ok(result.messages[0].message.includes('AVX_W83'));
+  console.log('  ✅ Reports autofocus');
+}
+
+// ----------------------------------------------------
+// Test 9: Reports AVX_W84 for accesskey
+// ----------------------------------------------------
+{
+  const [result] = await lint(`
+<div accesskey="s">Search</div>
+`);
+
+  assert.strictEqual(result.warningCount, 1);
+  assert.strictEqual(result.messages[0].messageId, 'accesskeyAttribute');
+  assert.ok(result.messages[0].message.includes('AVX_W84'));
+  console.log('  ✅ Reports accesskey');
+}
 
 // ----------------------------------------------------
 // Test 8: Custom components and slots are ignored
